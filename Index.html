@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Running Advent Calendar</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #f1f1f1;
+    font-family: Arial, sans-serif;
+}
+
+.calendar {
+    position: relative;
+    width: 100%;
+    max-width: 810px;
+    aspect-ratio: 1620 / 2025;
+    margin: auto;
+}
+
+.calendar > img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Clickable doors */
+
+.door {
+    position: absolute;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 2%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background .3s, transform .3s;
+}
+
+/* Revealed door */
+
+.door.open {
+    background: #ff5733;
+    box-shadow: inset 0 0 0 4px white;
+    transform: scale(.97);
+}
+
+/* Revealed personal image */
+
+.door img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+}
+
+.door.open img {
+    display: block;
+}
+
+.door:hover:not(.open) {
+    background: rgba(255,255,255,.15);
+}
+
+/* Mobile adjustments */
+
+@media(max-width:500px) {
+    body {
+        padding: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calendar" id="calendar">
+
+    <!-- Main calendar background -->
+    <img src="advent-calendar.webp"
+         alt="Christmas Running Advent Calendar">
+
+</div>
+
+<script>
+
+// =====================================
+// IMAGES FOR EACH DAY
+// Replace these placeholders with your images
+// =====================================
+
+const images = [
+    "images/day1.jpg",   // Day 1
+    "images/day2.jpg",   // Day 2
+    "images/day3.jpg",   // Day 3
+    "images/day4.jpg",   // Day 4
+    "images/day5.jpg",   // Day 5
+    "images/day6.jpg",   // Day 6
+    "images/day7.jpg",   // Day 7
+    "images/day8.jpg",   // Day 8
+    "images/day9.jpg",   // Day 9
+    "images/day10.jpg",  // Day 10
+    "images/day11.jpg",  // Day 11
+    "images/day12.jpg",  // Day 12
+    "images/day13.jpg",  // Day 13
+    "images/day14.jpg",  // Day 14
+    "images/day15.jpg",  // Day 15
+    "images/day16.jpg",  // Day 16
+    "images/day17.jpg",  // Day 17
+    "images/day18.jpg",  // Day 18
+    "images/day19.jpg",  // Day 19
+    "images/day20.jpg",  // Day 20
+    "images/day21.jpg",  // Day 21
+    "images/day22.jpg",  // Day 22
+    "images/day23.jpg",  // Day 23
+    "images/day24.jpg"   // Day 24
+];
+
+
+// =====================================
+// DOOR POSITIONS
+// Format: [left, top, width, height]
+// All values are percentages
+// =====================================
+
+const positions = [
+
+    // Day 1
+    [7.56,16.05,16.20,11.98],
+
+    // Day 2
+    [25.00,16.05,33.95,11.98],
+
+    // Day 3
+    [59.88,16.05,15.74,11.98],
+
+    // Day 4
+    [76.70,16.05,15.74,11.98],
+
+    // Day 5
+    [7.56,29.26,16.20,11.98],
+
+    // Day 6
+    [25.00,29.26,15.74,11.98],
+
+    // Day 7
+    [42.28,29.26,15.74,11.98],
+
+    // Day 8
+    [59.41,29.26,15.90,11.98],
+
+    // Day 9
+    [76.70,29.26,15.74,11.98],
+
+    // Day 10
+    [7.56,42.47,16.20,11.98],
+
+    // Day 11
+    [25.00,42.47,15.74,11.98],
+
+    // Day 12
+    [42.28,42.47,15.74,11.98],
+
+    // Day 13
+    [59.41,42.47,33.18,11.98],
+
+    // Day 14
+    [7.56,55.68,16.20,11.98],
+
+    // Day 15
+    [25.00,55.68,15.74,11.98],
+
+    // Day 16
+    [42.28,55.68,15.74,11.98],
+
+    // Day 17
+    [59.41,55.68,15.90,11.98],
+
+    // Day 18
+    [76.70,55.68,15.74,11.98],
+
+    // Day 19
+    [7.56,68.89,16.20,11.98],
+
+    // Day 20
+    [25.00,68.89,15.74,11.98],
+
+    // Day 21
+    [42.28,68.89,15.74,11.98],
+
+    // Day 22
+    [59.41,68.89,15.90,11.98],
+
+    // Day 23
+    [76.70,68.89,15.74,11.98],
+
+    // Day 24
+    [7.56,82.10,33.18,11.98]
+
+];
+
+
+// =====================================
+// CREATE CALENDAR DOORS
+// =====================================
+
+const calendar = document.getElementById("calendar");
+
+positions.forEach((position, index) => {
+
+    const door = document.createElement("button");
+
+    door.className = "door";
+
+    door.setAttribute(
+        "aria-label",
+        `Day ${index + 1}`
+    );
+
+    // Set door position
+    door.style.left = position[0] + "%";
+    door.style.top = position[1] + "%";
+    door.style.width = position[2] + "%";
+    door.style.height = position[3] + "%";
+
+    // Create personal image
+    const image = document.createElement("img");
+
+    image.src = images[index];
+
+    image.alt = `Day ${index + 1} running reward`;
+
+    // Image sizing
+    image.style.width = "100%";
+    image.style.height = "100%";
+    image.style.objectFit = "contain";
+    image.style.display = "none";
+
+    door.appendChild(image);
+
+    // Open and close door
+    door.addEventListener("click", () => {
+
+        door.classList.toggle("open");
+
+    });
+
+    calendar.appendChild(door);
+
+});
+
+</script>
+
+</body>
+</html>
